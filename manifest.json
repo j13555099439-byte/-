@@ -1,0 +1,22 @@
+{
+  "name": "记物 - 日用品价格记录",
+  "short_name": "记物",
+  "description": "记录日用品价格，计算元/g或元/ml单价",
+  "start_url": "./daily-price-tracker.html",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#007AFF",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

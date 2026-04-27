@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="记物">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>日用品价格记录</title>
+<style>
+  /* ===== CSS Variables - iOS Design Tokens ===== */
+  :root {
+    --bg-primary: #F2F2F7;
+    --bg-secondary: #FFFFFF;
+    --bg-tertiary: #F2F2F7;
+    --bg-grouped: #F2F2F7;
+    --label-primary: #000000;
+    --label-secondary: #3C3C4399;
+    --label-tertiary: #3C3C432E;
+    --separator: #C6C6C8;
+    --fill-secondary: #78788014;
+    --fill-tertiary: #7676801E;
+    --blue: #007AFF;
+    --green: #34C759;
+    --orange: #FF9500;
+    --red: #FF3B30;
+    --purple: #AF52DE;
+    --pink: #FF2D55;
+    --teal: #5AC8FA;
+    --indigo: #5856D6;
+    --yellow: #FFCC00;
+    --gray: #8E8E93;
+    --gray2: #AEAEB2;
+    --gray3: #C7C7CC;
+    --gray4: #D1D1D6;
+    --gray5: #E5E5EA;
+    --gray6: #F2F2F7;
+    --nav-height: 88px;
+    --tab-height: 83px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 44px);
+    --radius-sm: 10px;
+    --radius-md: 13px;
+    --radius-lg: 20px;
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1C1C1E;
+      --bg-secondary: #2C2C2E;
+      --bg-tertiary: #3A3A3C;
+      --bg-grouped: #1C1C1E;
+      --label-primary: #FFFFFF;
+      --label-secondary: #EBEBF599;
+      --label-tertiary: #EBEBF54D;
+      --separator: #38383A;
+      --fill-secondary: #78788033;
+      --fill-tertiary: #7676803D;
+      --gray5: #1C1C1E;
+      --gray6: #2C2C2E;
+      --shadow-card: 0 1px 3px rgba(0,0,0,0.4);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    background: var(--bg-grouped);
+    color: var(--label-primary);
+    min-height: 100vh;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== App Shell ===== */
+  .app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    background: var(--bg-grouped);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== Navigation Bar ===== */
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(242, 242, 247, 0.85);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 0.5px solid var(--separator);
+    padding: calc(var(--safe-top) + 8px) 16px 10px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: var(--nav-height);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .nav-bar {
+      background: rgba(28, 28, 30, 0.85);
+    }
+  }
+
+  .nav-title {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+  .nav-btn {
+    width: 32px; height: 32px;
+    background: var(--blue);
+    border-radius: 50%;
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.1s;
+    flex-shrink: 0;
+  }
+  .nav-btn:active { transform: scale(0.92); opacity: 0.8; }
+  .nav-btn svg { width: 17px; height: 17px; }
+
+  /* ===== Tab Bar ===== */
+  .tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    z-index: 100;
+    background: rgba(242, 242, 247, 0.85);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-top: 0.5px solid var(--separator);
+    display: flex;
+    padding-bottom: calc(var(--safe-bottom) + 4px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tab-bar {
+      background: rgba(28, 28, 30, 0.85);
+    }
+  }
+
+  .tab-item {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px;
+    padding: 8px 0 2px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--gray);
+    transition: color 0.2s;
+    min-height: 49px;
+  }
+  .tab-item.active { color: var(--blue); }
+  .tab-item svg { width: 24px; height: 24px; }
+  .tab-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1px; }
+
+  /* ===== Scroll Content ===== */
+  .scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    padding-bottom: calc(var(--tab-height) + 16px);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ===== Pages ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== Search Bar ===== */
+  .search-wrap {
+    margin-bottom: 12px;
+  }
+  .search-box {
+    background: var(--fill-secondary);
+    border-radius: 10px;
+    display: flex; align-items: center;
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .search-box svg { color: var(--gray2); flex-shrink: 0; width: 16px; height: 16px; }
+  .search-box input {
+    flex: 1; background: none; border: none; outline: none;
+    font-size: 17px; color: var(--label-primary);
+    font-family: inherit;
+  }
+  .search-box input::placeholder { color: var(--gray2); }
+
+  /* ===== Section Header ===== */
+  .section-header {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--label-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 4px 6px;
+    margin-top: 16px;
+  }
+  .section-header:first-of-type { margin-top: 0; }
+
+  /* ===== Card List ===== */
+  .card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .list-row {
+    display: flex; align-items: center;
+    padding: 11px 16px;
+    gap: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s;
+    min-height: 44px;
+  }
+  .list-row:active { background: var(--fill-secondary); }
+  .list-row + .list-row::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 60px; right: 0;
+    height: 0.5px;
+    background: var(--separator);
+  }
+
+  .row-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  .row-content { flex: 1; min-width: 0; }
+  .row-title { font-size: 17px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-subtitle { font-size: 13px; color: var(--label-secondary); margin-top: 1px; }
+
+  .row-right { display: flex; align-items: center; gap: 4px; }
+  .row-value { font-size: 17px; color: var(--label-secondary); }
+  .row-chevron { color: var(--gray3); }
+  .row-chevron svg { width: 14px; height: 14px; }
+
+  /* ===== Category Tags ===== */
+  .category-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .category-scroll::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--bg-secondary);
+    color: var(--label-primary);
+    box-shadow: var(--shadow-card);
+  }
+  .cat-chip.active {
+    background: var(--blue);
+    color: white;
+  }
+  .cat-chip:active { transform: scale(0.95); }
+
+  .add-cat-btn {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    border: none;
+    cursor: pointer;
+    background: var(--blue);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 34px;
+    text-align: center;
+    padding: 0;
+    transition: all 0.15s;
+    box-shadow: 0 2px 8px rgba(0,122,255,0.3);
+    margin-top: 1px;
+  }
+  .add-cat-btn:active { transform: scale(0.9); background: #0056CC; }
+
+  /* ===== Product Card ===== */
+  .product-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+  .product-card:active { transform: scale(0.98); opacity: 0.9; }
+
+  .product-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .product-name { font-size: 17px; font-weight: 600; flex: 1; }
+  .product-brand {
+    font-size: 12px;
+    background: var(--fill-secondary);
+    color: var(--label-secondary);
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+
+  .product-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .meta-tag {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .tag-category { background: #E8F4FD; color: #007AFF; }
+  @media (prefers-color-scheme: dark) {
+    .tag-category { background: rgba(0,122,255,0.2); color: #0A84FF; }
+  }
+
+  .product-price-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-top: 0.5px solid var(--separator);
+    padding-top: 10px;
+  }
+  .price-main { font-size: 26px; font-weight: 700; color: var(--blue); letter-spacing: -0.5px; }
+  .price-unit { font-size: 13px; color: var(--label-secondary); margin-left: 3px; }
+  .unit-price-badge {
+    background: var(--green);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  /* ===== Empty State ===== */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .empty-icon { font-size: 56px; margin-bottom: 12px; }
+  .empty-title { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .empty-subtitle { font-size: 15px; color: var(--label-secondary); line-height: 1.5; }
+
+  /* ===== Floating Add Button ===== */
+  .fab {
+    position: fixed;
+    bottom: calc(var(--tab-height) + 16px);
+    right: calc(50% - 215px + 16px);
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,122,255,0.45);
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 90;
+  }
+  .fab:active { transform: scale(0.92); box-shadow: 0 2px 8px rgba(0,122,255,0.3); }
+  .fab svg { width: 26px; height: 26px; color: white; }
+
+  @media (max-width: 430px) {
+    .fab { right: 16px; }
+  }
+
+  /* ===== Modal / Sheet ===== */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal-sheet {
+    width: 100%; max-width: 430px;
+    background: var(--bg-secondary);
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(var(--safe-bottom) + 20px);
+    max-height: 92vh;
+    overflow-y: auto;
+    animation: slideUp 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .sheet-handle {
+    width: 36px; height: 4px;
+    background: var(--gray3);
+    border-radius: 2px;
+    margin: 10px auto 0;
+  }
+
+  .sheet-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px 8px;
+  }
+  .sheet-title { font-size: 17px; font-weight: 600; }
+  .sheet-btn {
+    font-size: 17px;
+    font-family: inherit;
+    border: none; background: none; cursor: pointer;
+    color: var(--blue); font-weight: 400;
+    padding: 4px 0;
+    min-height: 44px;
+    display: flex; align-items: center;
+  }
+  .sheet-btn.bold { font-weight: 600; }
+  .sheet-btn.red { color: var(--red); }
+
+  .sheet-body { padding: 8px 20px 4px; }
+
+  /* ===== Form ===== */
+  .form-section {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .form-section { background: var(--bg-tertiary); }
+  }
+
+  .form-row {
+    display: flex; align-items: center;
+    padding: 0 16px;
+    min-height: 44px;
+    gap: 12px;
+    position: relative;
+  }
+  .form-row + .form-row::before {
+    content: '';
+    position: absolute; top: 0; left: 16px; right: 0;
+    height: 0.5px; background: var(--separator);
+  }
+  .form-label {
+    font-size: 17px;
+    color: var(--label-primary);
+    flex-shrink: 0;
+    width: 80px;
+  }
+  .form-input {
+    flex: 1;
+    font-size: 17px;
+    font-family: inherit;
+    color: var(--label-primary);
+    background: none;
+    border: none;
+    outline: none;
+    text-align: right;
+    padding: 11px 0;
+  }
+  .form-input::placeholder { color: var(--gray3); }
+
+  .form-select {
+    flex: 1;
+    font-size: 17px;
+    font-family: inherit;
+    color: var(--label-primary);
+    background: none;
+    border: none;
+    outline: none;
+    text-align: right;
+    padding: 11px 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    direction: rtl;
+  }
+
+  /* ===== Unit Toggle ===== */
+  .unit-toggle {
+    display: flex;
+    background: var(--fill-tertiary);
+    border-radius: 9px;
+    padding: 2px;
+    margin-left: auto;
+  }
+  .unit-btn {
+    padding: 5px 16px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--label-secondary);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .unit-btn.active {
+    background: var(--bg-secondary);
+    color: var(--label-primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+
+  /* ===== Computed Badge ===== */
+  .computed-row {
+    background: linear-gradient(135deg, #E8F4FD, #F0E8FD);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .computed-row { background: linear-gradient(135deg, rgba(0,122,255,0.15), rgba(175,82,222,0.15)); }
+  }
+  .computed-label { font-size: 14px; color: var(--label-secondary); }
+  .computed-value { font-size: 20px; font-weight: 700; color: var(--blue); }
+
+  /* ===== Category Manager ===== */
+  .cat-manage-row {
+    display: flex; align-items: center;
+    padding: 12px 16px;
+    gap: 12px;
+    position: relative;
+  }
+  .cat-manage-row + .cat-manage-row::before {
+    content: '';
+    position: absolute; top: 0; left: 56px; right: 0;
+    height: 0.5px; background: var(--separator);
+  }
+  .cat-color-dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+  }
+  .cat-name { flex: 1; font-size: 17px; }
+  .cat-count { font-size: 14px; color: var(--label-secondary); margin-right: 8px; }
+  .delete-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--red);
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: white;
+    transition: transform 0.1s;
+  }
+  .delete-btn:active { transform: scale(0.88); }
+  .delete-btn svg { width: 14px; height: 14px; }
+
+  /* ===== Stats Card ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .stat-icon { font-size: 28px; margin-bottom: 8px; }
+  .stat-value { font-size: 24px; font-weight: 700; margin-bottom: 2px; }
+  .stat-label { font-size: 13px; color: var(--label-secondary); }
+
+  /* ===== Compare Mode ===== */
+  .compare-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .compare-header {
+    padding: 12px 16px;
+    background: var(--fill-secondary);
+    font-size: 14px; font-weight: 600;
+    color: var(--label-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .compare-item {
+    display: flex; align-items: center; padding: 12px 16px; gap: 12px;
+    position: relative;
+  }
+  .compare-item + .compare-item::before {
+    content: ''; position: absolute; top: 0; left: 16px; right: 0;
+    height: 0.5px; background: var(--separator);
+  }
+  .compare-rank {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .rank-1 { background: #FFD700; }
+  .rank-2 { background: var(--gray2); }
+  .rank-3 { background: #CD7F32; }
+  .rank-n { background: var(--gray4); color: var(--label-secondary); }
+  .compare-info { flex: 1; min-width: 0; }
+  .compare-name { font-size: 15px; font-weight: 500; }
+  .compare-brand { font-size: 13px; color: var(--label-secondary); }
+  .compare-price { font-size: 16px; font-weight: 700; color: var(--blue); }
+
+  /* ===== Progress Bar ===== */
+  .progress-bar-wrap { margin-top: 6px; }
+  .progress-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--gray5);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--blue);
+    transition: width 0.5s ease;
+  }
+
+  /* ===== Alert/Confirm ===== */
+  .alert-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 300;
+    display: none;
+    align-items: center; justify-content: center;
+  }
+  .alert-overlay.show { display: flex; animation: fadeIn 0.15s; }
+  .alert-box {
+    background: rgba(242,242,247,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 14px;
+    width: 270px;
+    overflow: hidden;
+    animation: scaleIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    .alert-box { background: rgba(44,44,46,0.95); }
+  }
+  @keyframes scaleIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .alert-content { padding: 20px 16px 16px; text-align: center; }
+  .alert-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .alert-message { font-size: 13px; color: var(--label-secondary); line-height: 1.5; }
+  .alert-actions { border-top: 0.5px solid var(--separator); display: flex; }
+  .alert-btn {
+    flex: 1; padding: 11px 8px;
+    font-size: 17px; font-family: inherit;
+    border: none; background: none;
+    cursor: pointer; color: var(--blue);
+    transition: background 0.1s;
+  }
+  .alert-btn:active { background: var(--fill-secondary); }
+  .alert-btn + .alert-btn { border-left: 0.5px solid var(--separator); }
+  .alert-btn.bold { font-weight: 600; }
+  .alert-btn.danger { color: var(--red); }
+
+  /* ===== Color Picker ===== */
+  .color-picker {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .color-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    cursor: pointer; transition: transform 0.15s;
+    border: 2px solid transparent;
+    position: relative;
+  }
+  .color-dot.selected::after {
+    content: '✓';
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 14px; font-weight: 700;
+  }
+  .color-dot:active { transform: scale(0.9); }
+
+  /* ===== Emoji Picker ===== */
+  .emoji-row {
+    display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 0;
+  }
+  .emoji-opt {
+    width: 38px; height: 38px; border-radius: 9px;
+    background: var(--fill-secondary);
+    border: none; cursor: pointer;
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .emoji-opt:active { transform: scale(0.88); }
+  .emoji-opt.selected { background: var(--blue); }
+
+  /* ===== Floating Haptic Button ===== */
+  .action-row {
+    display: flex; gap: 10px; margin-bottom: 12px;
+  }
+  .action-btn {
+    flex: 1; padding: 14px;
+    border-radius: var(--radius-md);
+    border: none; cursor: pointer;
+    font-size: 16px; font-weight: 600;
+    font-family: inherit;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .action-btn:active { transform: scale(0.97); opacity: 0.9; }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-secondary { background: var(--fill-secondary); color: var(--blue); }
+  .btn-danger { background: rgba(255,59,48,0.12); color: var(--red); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== NAV BAR ===== -->
+  <div class="nav-bar" id="navBar">
+    <span class="nav-title" id="navTitle">我的商品</span>
+    <div style="display:flex;gap:8px;">
+      <button class="nav-btn" id="compareBtn" title="对比模式" style="background:var(--purple);" onclick="toggleCompareMode()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </button>
+      <button class="nav-btn" id="addBtn" onclick="openAddProduct()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== SCROLL CONTENT ===== -->
+  <div class="scroll-content" id="mainScroll">
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="pageHome">
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="搜索商品、品牌…" oninput="renderProducts()">
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="category-scroll" id="catFilter"></div>
+
+      <!-- Compare Mode Banner -->
+      <div id="compareBanner" style="display:none;background:linear-gradient(135deg,#AF52DE,#007AFF);border-radius:12px;padding:12px 16px;margin-bottom:12px;color:white;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:2px;">🔍 对比模式</div>
+        <div style="font-size:13px;opacity:0.85;">同类商品按单价排序，一眼看出哪个更划算</div>
+      </div>
+
+      <!-- Products List -->
+      <div id="productList"></div>
+    </div>
+
+    <!-- CATEGORIES PAGE -->
+    <div class="page" id="pageCats">
+      <div id="catList"></div>
+    </div>
+
+    <!-- STATS PAGE -->
+    <div class="page" id="pageStats">
+      <div id="statsContent"></div>
+    </div>
+
+  </div>
+
+  <!-- ===== TAB BAR ===== -->
+  <nav class="tab-bar">
+    <button class="tab-item active" id="tab0" onclick="switchTab(0)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/></svg>
+      <span class="tab-label">商品</span>
+    </button>
+    <button class="tab-item" id="tab1" onclick="switchTab(1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      <span class="tab-label">分类</span>
+    </button>
+    <button class="tab-item" id="tab2" onclick="switchTab(2)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span class="tab-label">统计</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- ===== ADD PRODUCT SHEET ===== -->
+<div class="modal-overlay" id="addProductModal" onclick="closeOnOverlay(event, 'addProductModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <button class="sheet-btn" onclick="closeModal('addProductModal')">取消</button>
+      <span class="sheet-title" id="addSheetTitle">添加商品</span>
+      <button class="sheet-btn bold" onclick="saveProduct()">保存</button>
+    </div>
+    <div class="sheet-body">
+
+      <!-- Basic Info -->
+      <div class="form-section">
+        <div class="form-row">
+          <span class="form-label">名称</span>
+          <input class="form-input" id="pName" type="text" placeholder="必填" maxlength="30">
+        </div>
+        <div class="form-row">
+          <span class="form-label">品牌</span>
+          <input class="form-input" id="pBrand" type="text" placeholder="可选" maxlength="20">
+        </div>
+        <div class="form-row">
+          <span class="form-label">分类</span>
+          <select class="form-select" id="pCategory"></select>
+        </div>
+      </div>
+
+      <!-- Price & Unit -->
+      <div class="form-section">
+        <div class="form-row">
+          <span class="form-label">价格 (¥)</span>
+          <input class="form-input" id="pPrice" type="number" placeholder="0.00" min="0" step="0.01" oninput="calcUnitPrice()">
+        </div>
+        <div class="form-row" style="padding-top:10px;padding-bottom:10px;">
+          <span class="form-label" style="width:auto;margin-right:8px;">单位</span>
+          <div class="unit-toggle" id="unitToggle">
+            <button class="unit-btn active" onclick="selectUnit('g')" id="unitG">克 (g)</button>
+            <button class="unit-btn" onclick="selectUnit('ml')" id="unitML">毫升 (ml)</button>
+            <button class="unit-btn" onclick="selectUnit('件')" id="unitPcs">件</button>
+          </div>
+        </div>
+        <div class="form-row" id="weightRow">
+          <span class="form-label" id="weightLabel">单个重量</span>
+          <input class="form-input" id="pWeight" type="number" placeholder="0" min="0" step="0.1" oninput="calcUnitPrice()">
+        </div>
+        <div class="form-row" id="countRow">
+          <span class="form-label">个数</span>
+          <input class="form-input" id="pCount" type="number" placeholder="1（不填默认1）" min="1" step="1" oninput="calcUnitPrice()">
+        </div>
+      </div>
+
+      <!-- Computed Unit Price -->
+      <div class="computed-row" id="computedRow" style="display:none;">
+        <span class="computed-label" id="computedLabel">单价</span>
+        <span class="computed-value" id="computedValue">—</span>
+      </div>
+
+      <!-- Note & Date -->
+      <div class="form-section">
+        <div class="form-row" style="min-height:52px;align-items:flex-start;padding-top:12px;padding-bottom:12px;">
+          <span class="form-label">备注</span>
+          <textarea class="form-input" id="pNote" placeholder="可选" style="resize:none;height:56px;padding-top:0;text-align:right;" maxlength="100"></textarea>
+        </div>
+        <div class="form-row">
+          <span class="form-label">购买日期</span>
+          <input class="form-input" id="pDate" type="date" style="text-align:right;cursor:pointer;">
+        </div>
+      </div>
+
+      <input type="hidden" id="editingId">
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD CATEGORY SHEET ===== -->
+<div class="modal-overlay" id="addCatModal" onclick="closeOnOverlay(event, 'addCatModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <button class="sheet-btn" onclick="closeModal('addCatModal')">取消</button>
+      <span class="sheet-title">新建分类</span>
+      <button class="sheet-btn bold" onclick="saveCategory()">创建</button>
+    </div>
+    <div class="sheet-body">
+      <div class="form-section">
+        <div class="form-row">
+          <span class="form-label">名称</span>
+          <input class="form-input" id="catName" type="text" placeholder="必填" maxlength="10">
+        </div>
+      </div>
+      <div style="padding:4px 2px 8px;">
+        <div style="font-size:13px;color:var(--label-secondary);margin-bottom:8px;">选择图标</div>
+        <div class="emoji-row" id="emojiPicker"></div>
+      </div>
+      <div style="padding:4px 2px 16px;">
+        <div style="font-size:13px;color:var(--label-secondary);margin-bottom:8px;">选择颜色</div>
+        <div class="color-picker" id="colorPicker"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRODUCT DETAIL SHEET ===== -->
+<div class="modal-overlay" id="detailModal" onclick="closeOnOverlay(event, 'detailModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <button class="sheet-btn" onclick="closeModal('detailModal')">关闭</button>
+      <span class="sheet-title">商品详情</span>
+      <button class="sheet-btn bold" onclick="editCurrentProduct()">编辑</button>
+    </div>
+    <div class="sheet-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- ===== OFFLINE STATUS ===== -->
+<div id="swStatusBar" style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.75);color:white;padding:8px 16px;border-radius:20px;font-size:13px;z-index:150;display:flex;align-items:center;gap:6px;opacity:0;transition:opacity 0.3s;">
+  <span id="swStatus">正在准备离线...</span>
+</div>
+<script>
+  const bar = document.getElementById('swStatusBar');
+  if (bar) {
+    bar.style.opacity = '1';
+    setTimeout(() => { bar.style.opacity = '0'; }, 4000);
+  }
+</script>
+
+<!-- ===== ALERT ===== -->
+<div class="alert-overlay" id="alertOverlay">
+  <div class="alert-box">
+    <div class="alert-content">
+      <div class="alert-title" id="alertTitle"></div>
+      <div class="alert-message" id="alertMessage"></div>
+    </div>
+    <div class="alert-actions">
+      <button class="alert-btn" id="alertCancel" onclick="closeAlert()">取消</button>
+      <button class="alert-btn bold danger" id="alertConfirm">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== SERVICE WORKER STATUS =====
+function updateSWStatus() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready.then(reg => {
+    if (reg.active) {
+      document.getElementById('swStatus').textContent = '✓ 已离线可用';
+      document.getElementById('swStatus').style.color = '#34C759';
+      setTimeout(() => {
+        const status = document.getElementById('swStatus');
+        if (status) status.style.display = 'none';
+      }, 3000);
+    }
+  });
+}
+
+// ===== DATA STORE =====
+const STORE_KEY = 'dailyPriceTracker_v2';
+const defaultCategories = [
+  { id: 'c1', name: '粮油', emoji: '🌾', color: '#FF9500' },
+  { id: 'c2', name: '调味', emoji: '🧂', color: '#FF3B30' },
+  { id: 'c3', name: '饮品', emoji: '🧃', color: '#30B0C7' },
+  { id: 'c4', name: '零食', emoji: '🍪', color: '#FF2D55' },
+  { id: 'c5', name: '清洁', emoji: '🧴', color: '#007AFF' },
+  { id: 'c6', name: '护肤', emoji: '💆', color: '#AF52DE' },
+  { id: 'c7', name: '蔬菜', emoji: '🥬', color: '#34C759' },
+  { id: 'c8', name: '肉类', emoji: '🥩', color: '#FF6B35' },
+];
+
+const defaultProducts = [
+  { id: 'p1', name: '特仑苏全脂纯牛奶', brand: '蒙牛', category: 'c3', price: 68.9, weight: 1000, unit: 'ml', note: '12盒/箱，单盒折合', date: new Date().toISOString() },
+  { id: 'p2', name: '金龙鱼调和油', brand: '金龙鱼', category: 'c1', price: 49.9, weight: 5000, unit: 'ml', note: '', date: new Date().toISOString() },
+  { id: 'p3', name: '立白洗洁精', brand: '立白', category: 'c5', price: 8.9, weight: 500, unit: 'g', note: '', date: new Date().toISOString() },
+];
+
+let state = { categories: [], products: [] };
+let currentUnit = 'g';
+let activeCategory = 'all';
+let compareMode = false;
+let viewingProductId = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { state = JSON.parse(raw); }
+    else { state = { categories: defaultCategories, products: defaultProducts }; save(); }
+  } catch(e) {
+    state = { categories: defaultCategories, products: defaultProducts };
+  }
+}
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+// ===== TAB SWITCHING =====
+function switchTab(idx) {
+  ['pageHome','pageCats','pageStats'].forEach((p,i) => {
+    document.getElementById(p).classList.toggle('active', i===idx);
+    document.getElementById('tab'+i).classList.toggle('active', i===idx);
+  });
+  const titles = ['我的商品','商品分类','价格统计'];
+  const addBtns = [true, false, false];
+  const compareBtns = [true, false, false];
+  document.getElementById('navTitle').textContent = titles[idx];
+  document.getElementById('addBtn').style.display = addBtns[idx] ? '' : 'none';
+  document.getElementById('compareBtn').style.display = compareBtns[idx] ? '' : 'none';
+  if (idx === 1) renderCategories();
+  if (idx === 2) renderStats();
+}
+
+// ===== CATEGORY FILTER RENDER =====
+function renderCatFilter() {
+  const el = document.getElementById('catFilter');
+  const all = [{ id: 'all', name: '全部', emoji: '🛒' }, ...state.categories];
+  el.innerHTML = all.map(c => `
+    <button class="cat-chip${c.id===activeCategory?' active':''}" onclick="setActiveCategory('${c.id}')">
+      ${c.id!=='all' ? c.emoji+' ' : ''}${c.name}
+    </button>
+  `).join('') + `
+    <button class="add-cat-btn" onclick="openAddCategory()" title="新建分类">+</button>
+  `;
+}
+
+function setActiveCategory(id) {
+  activeCategory = id;
+  renderCatFilter();
+  renderProducts();
+}
+
+// ===== PRODUCTS RENDER =====
+function renderProducts() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  let products = state.products.filter(p => {
+    const matchCat = activeCategory === 'all' || p.category === activeCategory;
+    const matchQ = !query ||
+      p.name.toLowerCase().includes(query) ||
+      (p.brand||'').toLowerCase().includes(query) ||
+      getCatName(p.category).toLowerCase().includes(query);
+    return matchCat && matchQ;
+  });
+
+  const el = document.getElementById('productList');
+
+  if (products.length === 0) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🛍️</div>
+      <div class="empty-title">暂无商品</div>
+      <div class="empty-subtitle">点击右上角 + 添加你的第一个商品</div>
+    </div>`;
+    return;
+  }
+
+  if (compareMode) {
+    // Group by category and sort by unit price
+    const groups = {};
+    products.forEach(p => {
+      const cat = p.category || 'other';
+      if (!groups[cat]) groups[cat] = [];
+      groups[cat].push(p);
+    });
+    let html = '';
+    Object.entries(groups).forEach(([catId, items]) => {
+      const sortable = items.filter(p => p.unit !== '件' && p.weight > 0);
+      const others = items.filter(p => p.unit === '件' || !p.weight);
+      if (sortable.length < 1 && others.length < 1) return;
+      const sorted = [...sortable].sort((a,b) => getUnitPrice(a) - getUnitPrice(b));
+      const all = [...sorted, ...others];
+      html += `<div class="compare-card">
+        <div class="compare-header">${getCatEmoji(catId)} ${getCatName(catId)}</div>
+        ${all.map((p,i) => {
+          const up = getUnitPrice(p);
+          const maxUp = Math.max(...sortable.map(x => getUnitPrice(x)));
+          const pct = maxUp > 0 ? (up / maxUp * 100) : 100;
+          const rankClass = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+          return `<div class="compare-item" onclick="showDetail('${p.id}')">
+            <div class="compare-rank ${rankClass}">${i+1}</div>
+            <div class="compare-info">
+              <div class="compare-name">${p.name}</div>
+              <div class="compare-brand">${p.brand||'无品牌'} · ${p.count > 1 ? p.count+'×'+p.singleWeight : (p.weight||p.singleWeight||'—')}${p.unit}</div>
+              ${up > 0 ? `<div class="progress-bar-wrap"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${i===0?'var(--green)':'var(--blue)'}"></div></div></div>` : ''}
+            </div>
+            <div>
+              <div class="compare-price">¥${p.price.toFixed(2)}</div>
+              ${up > 0 ? `<div style="font-size:12px;color:${i===0?'var(--green)':'var(--label-secondary)'};">${up.toFixed(4)}元/${p.unit}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    });
+    el.innerHTML = html || `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">暂无可对比数据</div></div>`;
+    return;
+  }
+
+  el.innerHTML = products.map(p => {
+    const cat = state.categories.find(c => c.id === p.category);
+    const up = getUnitPrice(p);
+    const weightInfo = p.unit !== '件' && p.singleWeight > 0
+      ? (p.count > 1 ? `${p.count}×${p.singleWeight}${p.unit}` : `${p.weight||p.singleWeight}${p.unit}`)
+      : (p.weight > 0 ? `${p.weight}${p.unit}` : '');
+    const dateStr = p.date ? new Date(p.date).toLocaleDateString('zh-CN', {month:'numeric',day:'numeric'}) : '';
+    return `<div class="product-card" onclick="showDetail('${p.id}')">
+      <div class="product-card-header">
+        <div class="product-name">${p.name}</div>
+        ${p.brand ? `<div class="product-brand">${p.brand}</div>` : ''}
+      </div>
+      <div class="product-meta">
+        ${cat ? `<span class="meta-tag tag-category" style="background:${hexToRgba(cat.color,0.15)};color:${cat.color};">${cat.emoji} ${cat.name}</span>` : ''}
+        ${weightInfo ? `<span class="meta-tag" style="background:var(--fill-secondary);color:var(--label-secondary);">${weightInfo}</span>` : ''}
+        ${dateStr ? `<span class="meta-tag" style="background:var(--fill-secondary);color:var(--label-secondary);">📅 ${dateStr}</span>` : ''}
+        ${p.note ? `<span class="meta-tag" style="background:var(--fill-secondary);color:var(--label-secondary);">📝 ${p.note}</span>` : ''}
+      </div>
+      <div class="product-price-row">
+        <div>
+          <span class="price-main">¥${p.price.toFixed(2)}</span>
+          <span class="price-unit">元</span>
+        </div>
+        ${up > 0 ? `<div class="unit-price-badge">${up.toFixed(4)} 元/${p.unit}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getUnitPrice(p) {
+  if (!p.weight || p.weight <= 0 || p.unit === '件') return 0;
+  return p.price / p.weight;
+}
+
+function getCatName(id) {
+  const c = state.categories.find(c => c.id === id);
+  return c ? c.name : '未分类';
+}
+function getCatEmoji(id) {
+  const c = state.categories.find(c => c.id === id);
+  return c ? c.emoji : '📦';
+}
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// ===== COMPARE MODE =====
+function toggleCompareMode() {
+  compareMode = !compareMode;
+  document.getElementById('compareBanner').style.display = compareMode ? '' : 'none';
+  document.getElementById('compareBtn').style.background = compareMode ? 'var(--green)' : 'var(--purple)';
+  renderProducts();
+}
+
+// ===== ADD PRODUCT =====
+function openAddProduct() {
+  document.getElementById('editingId').value = '';
+  document.getElementById('addSheetTitle').textContent = '添加商品';
+  document.getElementById('pName').value = '';
+  document.getElementById('pBrand').value = '';
+  document.getElementById('pPrice').value = '';
+  document.getElementById('pWeight').value = '';
+  document.getElementById('pCount').value = '';
+  document.getElementById('pNote').value = '';
+  document.getElementById('pDate').value = todayStr();
+  document.getElementById('computedRow').style.display = 'none';
+  selectUnit('g');
+  refreshCategorySelect();
+  openModal('addProductModal');
+  setTimeout(() => document.getElementById('pName').focus(), 400);
+}
+
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function refreshCategorySelect() {
+  const sel = document.getElementById('pCategory');
+  sel.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+}
+
+function selectUnit(unit) {
+  currentUnit = unit;
+  ['g','ml','件'].forEach(u => {
+    document.getElementById('unit'+{g:'G',ml:'ML','件':'Pcs'}[u]).classList.toggle('active', u===unit);
+  });
+  const weightRow = document.getElementById('weightRow');
+  const countRow = document.getElementById('countRow');
+  const wLabel = document.getElementById('weightLabel');
+  if (unit === '件') {
+    weightRow.style.display = 'none';
+    countRow.style.display = 'none';
+  } else {
+    weightRow.style.display = '';
+    countRow.style.display = '';
+    wLabel.textContent = unit === 'g' ? '单个重量 (g)' : '单个容量 (ml)';
+  }
+  calcUnitPrice();
+}
+
+function calcUnitPrice() {
+  const price = parseFloat(document.getElementById('pPrice').value);
+  const weight = parseFloat(document.getElementById('pWeight').value);
+  const count = parseFloat(document.getElementById('pCount').value) || 1;
+  const row = document.getElementById('computedRow');
+  const label = document.getElementById('computedLabel');
+  const val = document.getElementById('computedValue');
+
+  if (currentUnit === '件') { row.style.display = 'none'; return; }
+  if (price > 0 && weight > 0) {
+    const totalWeight = weight * count;
+    const up = price / totalWeight;
+    const countHint = count > 1 ? `（${count}×${weight}${currentUnit}=${totalWeight}${currentUnit}）` : '';
+    label.textContent = `单价 ${countHint}`;
+    val.textContent = `${up.toFixed(4)} 元/${currentUnit}`;
+    row.style.display = 'flex';
+  } else {
+    row.style.display = 'none';
+  }
+}
+
+function saveProduct() {
+  const name = document.getElementById('pName').value.trim();
+  if (!name) { shakeFocus('pName'); return; }
+  const price = parseFloat(document.getElementById('pPrice').value);
+  if (isNaN(price) || price < 0) { shakeFocus('pPrice'); return; }
+
+  const id = document.getElementById('editingId').value;
+  const singleWeight = parseFloat(document.getElementById('pWeight').value) || 0;
+  const count = parseInt(document.getElementById('pCount').value) || 1;
+  const totalWeight = currentUnit !== '件' ? singleWeight * count : 0;
+
+  // 日期：用户选择的日期转为当天0点的ISO字符串
+  const dateVal = document.getElementById('pDate').value;
+  const dateISO = dateVal ? new Date(dateVal + 'T00:00:00').toISOString() : new Date().toISOString();
+
+  const product = {
+    id: id || 'p' + Date.now(),
+    name,
+    brand: document.getElementById('pBrand').value.trim(),
+    category: document.getElementById('pCategory').value,
+    price,
+    singleWeight,          // 单个重量/容量
+    count,                 // 个数
+    weight: totalWeight,   // 总重量/总容量（用于单价计算）
+    unit: currentUnit,
+    note: document.getElementById('pNote').value.trim(),
+    date: dateISO,
+    updatedAt: new Date().toISOString()
+  };
+
+  if (id) {
+    const idx = state.products.findIndex(p => p.id === id);
+    if (idx >= 0) state.products[idx] = product;
+  } else {
+    state.products.unshift(product);
+  }
+
+  save();
+  closeModal('addProductModal');
+  renderCatFilter();
+  renderProducts();
+}
+
+function shakeFocus(id) {
+  const el = document.getElementById(id);
+  el.focus();
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.color = 'var(--red)';
+  setTimeout(() => { el.style.color = ''; }, 1000);
+}
+
+// ===== PRODUCT DETAIL =====
+function showDetail(id) {
+  viewingProductId = id;
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  const cat = state.categories.find(c => c.id === p.category);
+  const up = getUnitPrice(p);
+  const date = new Date(p.date).toLocaleDateString('zh-CN', {year:'numeric',month:'long',day:'numeric'});
+  const weightInfo = p.unit !== '件' && p.singleWeight > 0
+    ? (p.count > 1 ? `${p.count} 个 × ${p.singleWeight}${p.unit} = ${p.weight}${p.unit}` : `${p.weight||p.singleWeight}${p.unit}`)
+    : (p.weight > 0 ? `${p.weight}${p.unit}` : '');
+
+  document.getElementById('detailBody').innerHTML = `
+    <div style="margin-bottom:16px;">
+      <div style="font-size:28px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px;">${p.name}</div>
+      ${p.brand ? `<div style="font-size:17px;color:var(--label-secondary);">${p.brand}</div>` : ''}
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      ${cat ? `<span class="meta-tag" style="font-size:14px;padding:5px 12px;background:${hexToRgba(cat.color,0.15)};color:${cat.color};">${cat.emoji} ${cat.name}</span>` : ''}
+      ${weightInfo ? `<span class="meta-tag" style="font-size:14px;padding:5px 12px;background:var(--fill-secondary);color:var(--label-secondary);">${weightInfo}</span>` : ''}
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="list-row" style="cursor:default;">
+        <div class="row-content"><div class="row-subtitle">实际价格</div><div class="row-title" style="font-size:30px;font-weight:700;color:var(--blue);">¥${p.price.toFixed(2)}</div></div>
+      </div>
+      ${up > 0 ? `<div class="list-row" style="cursor:default;">
+        <div class="row-content"><div class="row-subtitle">单价</div><div class="row-title" style="font-size:22px;font-weight:700;color:var(--green);">${up.toFixed(4)} 元/${p.unit}</div></div>
+      </div>` : ''}
+    </div>
+
+    ${p.note ? `<div class="card" style="margin-bottom:16px;"><div class="list-row" style="cursor:default;"><div class="row-content"><div class="row-subtitle">备注</div><div class="row-title">${p.note}</div></div></div></div>` : ''}
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="list-row" style="cursor:default;">
+        <div class="row-content"><div class="row-subtitle">购买日期</div><div class="row-title">${date}</div></div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="action-btn btn-danger" onclick="confirmDelete('${p.id}')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        删除
+      </button>
+    </div>
+  `;
+  openModal('detailModal');
+}
+
+function editCurrentProduct() {
+  if (!viewingProductId) return;
+  const p = state.products.find(x => x.id === viewingProductId);
+  if (!p) return;
+  closeModal('detailModal');
+  setTimeout(() => {
+    refreshCategorySelect();
+    document.getElementById('editingId').value = p.id;
+    document.getElementById('addSheetTitle').textContent = '编辑商品';
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pBrand').value = p.brand || '';
+    document.getElementById('pPrice').value = p.price;
+    // 兼容旧数据：singleWeight 或 weight
+    document.getElementById('pWeight').value = p.singleWeight || p.weight || '';
+    document.getElementById('pCount').value = p.count > 1 ? p.count : '';
+    document.getElementById('pNote').value = p.note || '';
+    document.getElementById('pCategory').value = p.category;
+    // 日期回填
+    const d = new Date(p.date);
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    document.getElementById('pDate').value = `${y}-${m}-${day}`;
+    selectUnit(p.unit || 'g');
+    calcUnitPrice();
+    openModal('addProductModal');
+  }, 200);
+}
+
+function confirmDelete(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('alertTitle').textContent = '删除商品';
+  document.getElementById('alertMessage').textContent = `确定要删除「${p.name}」吗？此操作无法撤销。`;
+  document.getElementById('alertConfirm').onclick = () => {
+    state.products = state.products.filter(x => x.id !== id);
+    save();
+    closeAlert();
+    closeModal('detailModal');
+    renderCatFilter();
+    renderProducts();
+  };
+  document.getElementById('alertOverlay').classList.add('show');
+}
+
+// ===== CATEGORIES =====
+const catColors = ['#FF3B30','#FF9500','#FFCC00','#34C759','#007AFF','#AF52DE','#FF2D55','#5AC8FA','#5856D6','#FF6B35','#30B0C7','#8E8E93'];
+const catEmojis = ['🌾','🥬','🥩','🍪','🧃','🧴','💆','🧹','🍎','🥚','🧀','🫙','🥫','🛒','🏠','💊','🐶','📦'];
+let newCatColor = catColors[0];
+let newCatEmoji = catEmojis[0];
+
+function renderCategoryPickers() {
+  document.getElementById('colorPicker').innerHTML = catColors.map(c => `
+    <div class="color-dot${c===newCatColor?' selected':''}" style="background:${c}" onclick="selectCatColor('${c}')"></div>
+  `).join('');
+  document.getElementById('emojiPicker').innerHTML = catEmojis.map(e => `
+    <button class="emoji-opt${e===newCatEmoji?' selected':''}" onclick="selectCatEmoji('${e}')">${e}</button>
+  `).join('');
+}
+
+function selectCatColor(c) { newCatColor = c; renderCategoryPickers(); }
+function selectCatEmoji(e) { newCatEmoji = e; renderCategoryPickers(); }
+
+function openAddCategory() {
+  document.getElementById('catName').value = '';
+  newCatColor = catColors[0]; newCatEmoji = catEmojis[0];
+  renderCategoryPickers();
+  openModal('addCatModal');
+  setTimeout(() => document.getElementById('catName').focus(), 400);
+}
+
+function saveCategory() {
+  const name = document.getElementById('catName').value.trim();
+  if (!name) { shakeFocus('catName'); return; }
+  state.categories.push({
+    id: 'c' + Date.now(),
+    name, emoji: newCatEmoji, color: newCatColor
+  });
+  save();
+  closeModal('addCatModal');
+  renderCategories();
+  renderCatFilter();
+}
+
+function renderCategories() {
+  const el = document.getElementById('catList');
+  if (state.categories.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📂</div><div class="empty-title">还没有分类</div><div class="empty-subtitle">点击下方按钮创建第一个分类</div></div>`;
+  } else {
+    const count = id => state.products.filter(p => p.category === id).length;
+    el.innerHTML = `
+      <div class="section-header">全部分类 (${state.categories.length})</div>
+      <div class="card">
+        ${state.categories.map(c => `
+          <div class="cat-manage-row">
+            <div class="cat-color-dot" style="background:${hexToRgba(c.color,0.18)}">${c.emoji}</div>
+            <div class="cat-name">${c.name}</div>
+            <div class="cat-count">${count(c.id)} 件</div>
+            <button class="delete-btn" onclick="deleteCat('${c.id}','${c.name}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // Add button
+  el.innerHTML += `
+    <div style="margin-top:12px;">
+      <button class="action-btn btn-primary" style="width:100%;" onclick="openAddCategory()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        新建分类
+      </button>
+    </div>
+  `;
+}
+
+function deleteCat(id, name) {
+  const count = state.products.filter(p => p.category === id).length;
+  document.getElementById('alertTitle').textContent = '删除分类';
+  document.getElementById('alertMessage').textContent = count > 0
+    ? `「${name}」下有 ${count} 件商品，删除分类后这些商品将变为未分类。确认删除？`
+    : `确定要删除分类「${name}」吗？`;
+  document.getElementById('alertConfirm').onclick = () => {
+    state.categories = state.categories.filter(c => c.id !== id);
+    state.products.forEach(p => { if (p.category === id) p.category = ''; });
+    save();
+    closeAlert();
+    renderCategories();
+    renderCatFilter();
+    renderProducts();
+  };
+  document.getElementById('alertOverlay').classList.add('show');
+}
+
+// ===== STATS =====
+function renderStats() {
+  const el = document.getElementById('statsContent');
+  const total = state.products.length;
+  const totalSpend = state.products.reduce((s,p) => s + p.price, 0);
+  const avgPrice = total > 0 ? totalSpend / total : 0;
+  const catCount = state.categories.length;
+
+  // Category breakdown
+  const catBreakdown = state.categories.map(c => ({
+    ...c,
+    count: state.products.filter(p => p.category === c.id).length
+  })).filter(c => c.count > 0).sort((a,b) => b.count - a.count);
+
+  // Most expensive
+  const topPriced = [...state.products].sort((a,b) => b.price - a.price).slice(0,3);
+  // Best value (lowest unit price)
+  const withUP = state.products.filter(p => p.weight > 0 && p.unit !== '件');
+  const bestValue = [...withUP].sort((a,b) => getUnitPrice(a) - getUnitPrice(b)).slice(0,3);
+
+  el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🛍️</div>
+        <div class="stat-value" style="color:var(--blue);">${total}</div>
+        <div class="stat-label">记录商品</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📂</div>
+        <div class="stat-value" style="color:var(--orange);">${catCount}</div>
+        <div class="stat-label">商品分类</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value" style="color:var(--green);font-size:20px;">¥${avgPrice.toFixed(1)}</div>
+        <div class="stat-label">平均价格</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-value" style="color:var(--purple);font-size:20px;">¥${totalSpend.toFixed(1)}</div>
+        <div class="stat-label">记录总额</div>
+      </div>
+    </div>
+
+    ${catBreakdown.length > 0 ? `
+    <div class="section-header">分类分布</div>
+    <div class="card" style="margin-bottom:16px;">
+      ${catBreakdown.map((c,i) => {
+        const pct = Math.round(c.count / total * 100);
+        return `<div class="list-row" style="cursor:default;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:20px;">${c.emoji}</span>
+              <span style="font-size:15px;font-weight:500;">${c.name}</span>
+            </div>
+            <span style="font-size:14px;color:var(--label-secondary);">${c.count} 件 (${pct}%)</span>
+          </div>
+          <div class="progress-bar" style="width:100%;"><div class="progress-fill" style="width:${pct}%;background:${c.color}"></div></div>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+
+    ${topPriced.length > 0 ? `
+    <div class="section-header">最贵商品 TOP3</div>
+    <div class="card" style="margin-bottom:16px;">
+      ${topPriced.map((p,i) => `
+        <div class="list-row" onclick="showDetail('${p.id}')">
+          <div class="compare-rank ${['rank-1','rank-2','rank-3'][i]}">${i+1}</div>
+          <div class="row-content">
+            <div class="row-title">${p.name}</div>
+            <div class="row-subtitle">${p.brand||'无品牌'}</div>
+          </div>
+          <div class="row-right">
+            <div class="row-value" style="color:var(--blue);font-weight:600;">¥${p.price.toFixed(2)}</div>
+            <div class="row-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+
+    ${bestValue.length > 0 ? `
+    <div class="section-header">最划算 (单价最低)</div>
+    <div class="card" style="margin-bottom:16px;">
+      ${bestValue.map((p,i) => `
+        <div class="list-row" onclick="showDetail('${p.id}')">
+          <div class="compare-rank ${['rank-1','rank-2','rank-3'][i]}">${i+1}</div>
+          <div class="row-content">
+            <div class="row-title">${p.name}</div>
+            <div class="row-subtitle">${p.brand||'无品牌'} · ${p.weight}${p.unit}</div>
+          </div>
+          <div class="row-right">
+            <div style="text-align:right;">
+              <div style="font-size:14px;font-weight:600;color:var(--green);">${getUnitPrice(p).toFixed(4)}</div>
+              <div style="font-size:11px;color:var(--label-secondary);">元/${p.unit}</div>
+            </div>
+            <div class="row-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+  `;
+}
+
+// ===== MODAL HELPERS =====
+function openModal(id) {
+  document.getElementById(id).classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+  document.body.style.overflow = '';
+}
+function closeOnOverlay(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+function closeAlert() {
+  document.getElementById('alertOverlay').classList.remove('show');
+}
+
+// ===== INIT =====
+load();
+renderCatFilter();
+renderProducts();
+updateSWStatus();
+</script>
+
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
